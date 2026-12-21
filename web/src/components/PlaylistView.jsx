@@ -7,7 +7,7 @@ function secondsToParts(totalSeconds) {
   return { minutes: Math.floor(safeSeconds / 60), seconds: safeSeconds % 60 }
 }
 
-function TimeField({ label, totalSeconds, onChange, resetTo = 0 }) {
+export function TimeField({ label, totalSeconds, onChange, resetTo = 0 }) {
   const { minutes, seconds } = secondsToParts(totalSeconds)
 
   function handleMinutesChange(event) {

@@ -6,11 +6,13 @@ import RawJsonPanel from './components/RawJsonPanel.jsx'
 import ShareLink from './components/ShareLink.jsx'
 import SharedClock from './components/SharedClock.jsx'
 import CountdownOverlay from './components/CountdownOverlay.jsx'
+import MobileEditor from './components/MobileEditor.jsx'
 import { decodePlaylistFromUrl } from './lib/shareUrl.js'
 import { loadSavedPlaylist, savePlaylist } from './lib/savedPlaylist.js'
 import { withClipIds } from './lib/clipIds.js'
 import { calculateTotalSeconds, locatePlaylistPosition } from './lib/time.js'
 import { fetchVideoMetadata } from './lib/youtubeApi.js'
+import { isIPhone } from './lib/platform.js'
 
 const DEFAULT_PLAYLIST = [
   { videoId: '6MTbZBg9pQc', start: 0, end: 761 },
@@ -44,6 +46,8 @@ export default function App() {
   // Every playlist write must go through updatePlaylist to keep this in sync.
   const latestPlaylistRef = useRef(initialState.playlist)
   const [isSharedView] = useState(initialState.isSharedView)
+  // iPhones get a phone-first editor; everyone else keeps the desktop one.
+  const [showMobileEditor] = useState(() => !initialState.isSharedView && isIPhone())
   const [currentIndex, setCurrentIndex] = useState(0)
   const [metadata, setMetadata] = useState({})
   // videoId -> YouTube player error code, for clips that failed to play in the editor.
@@ -251,7 +255,7 @@ export default function App() {
   )
 
   return (
-    <div>
+    <div className={showMobileEditor ? 'iphone' : undefined}>
       <div className="top-bar">
         <h1>{isSharedView ? 'YouTube Playlist Player' : 'YouTube Playlist Duration Calculator & Player'}</h1>
         <button
@@ -311,6 +315,18 @@ export default function App() {
             onReachZero={handleReachZero}
           />
         </>
+      ) : showMobileEditor ? (
+        <MobileEditor
+          playlist={playlist}
+          metadata={metadata}
+          totalSeconds={totalSeconds}
+          apiKey={API_KEY}
+          onAddClips={handleAddClips}
+          onLoadPlaylist={handleLoadPlaylist}
+          onUpdateClip={handleUpdateClip}
+          onDeleteClip={handleDeleteClip}
+          onMoveClip={handleMoveClip}
+        />
       ) : (
         <>
           {player}

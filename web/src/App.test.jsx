@@ -598,3 +598,53 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('playlist'))).toEqual([{ videoId: 'savedvid001', start: 0, end: 10 }])
   })
 })
+
+describe('App on iPhone', () => {
+  const IPHONE_UA =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1'
+  const realUserAgent = navigator.userAgent
+
+  function setUserAgent(value) {
+    Object.defineProperty(navigator, 'userAgent', { value, configurable: true })
+  }
+
+  beforeEach(() => {
+    window.history.pushState({}, '', '/')
+    localStorage.clear()
+    youtubeApi.fetchVideoMetadata.mockReset().mockResolvedValue({})
+  })
+
+  afterEach(() => {
+    setUserAgent(realUserAgent)
+  })
+
+  it('shows the mobile editor instead of the desktop sections and player', () => {
+    setUserAgent(IPHONE_UA)
+    const { container } = render(<App />)
+
+    expect(screen.getByText('2 · Share')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Get share link' })).toBeInTheDocument()
+    expect(screen.queryByText('Generate Shareable Link')).not.toBeInTheDocument()
+    expect(screen.queryByText('Show advanced JSON editor')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('player')).not.toBeInTheDocument()
+    expect(container.firstChild).toHaveClass('iphone')
+  })
+
+  it('keeps the desktop editor everywhere else', () => {
+    const { container } = render(<App />)
+
+    expect(screen.queryByText('2 · Share')).not.toBeInTheDocument()
+    expect(screen.getByText('Generate Shareable Link')).toBeInTheDocument()
+    expect(screen.getByTestId('player')).toBeInTheDocument()
+    expect(container.firstChild).not.toHaveClass('iphone')
+  })
+
+  it('keeps the shared playlist page the same on iPhone', () => {
+    setUserAgent(IPHONE_UA)
+    window.history.pushState({}, '', `/?playlist=${btoa(JSON.stringify([{ videoId: 'sharedvid01', start: 0, end: 20 }]))}`)
+    render(<App />)
+
+    expect(screen.queryByText('2 · Share')).not.toBeInTheDocument()
+    expect(screen.getByTestId('player')).toHaveTextContent('sharedvid01')
+  })
+})

@@ -1,0 +1,181 @@
+/* iPhone editor only: every rule is scoped to .iphone or .mobile-editor. */
+
+.iphone .top-bar h1 {
+  font-size: 1.25rem;
+  margin: 4px 0;
+}
+
+.mobile-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.mobile-editor .mobile-step-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* The reused AddClipInput: one column, 16px text so iOS doesn't zoom on focus. */
+.mobile-editor .add-clip-form h2,
+.mobile-editor .add-clip-form .input-row-label {
+  display: none;
+}
+
+.mobile-editor .add-clip-form .input-row {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.mobile-editor input[type='text'],
+.mobile-editor input[type='number'] {
+  font-size: 16px;
+}
+
+.mobile-editor .btn {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.mobile-editor .mobile-share-card {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-editor .mobile-share-card p {
+  margin: 0;
+}
+
+.mobile-editor .mobile-share-summary {
+  font-weight: 700;
+}
+
+.mobile-editor .mobile-share-link {
+  /* .input-row-field's flex-basis would become a 240px height in this column. */
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mobile-editor .mobile-share-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mobile-editor .mobile-share-actions .btn,
+.mobile-editor .mobile-wide-btn {
+  flex: 1;
+  width: 100%;
+}
+
+.mobile-editor .mobile-copy-ok {
+  color: #188038;
+  font-weight: 600;
+}
+
+.mobile-editor .mobile-clip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-editor .mobile-clip {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-editor .mobile-clip-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-editor .mobile-clip-summary img {
+  flex: none;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.mobile-editor .mobile-clip-problem {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.mobile-editor .mobile-clip-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-editor .mobile-clip.is-open .mobile-clip-title {
+  font-weight: 700;
+}
+
+.mobile-editor .mobile-clip-length {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.mobile-editor .mobile-clip-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+
+.mobile-editor .mobile-clip-problem-text {
+  margin: 0;
+  color: var(--color-accent);
+}
+
+/* TimeField: one line per Start / End. */
+.mobile-editor .clip-time-field {
+  /* Fixed label column so the Start and End rows line up. */
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 8px minmax(0, 1fr) 44px;
+  align-items: center;
+  font-size: 15px;
+  gap: 6px;
+}
+
+.mobile-editor .clip-field.clip-time-field input.clip-time-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+}
+
+.mobile-editor .clip-time-field .btn-icon-reset {
+  min-width: 44px;
+}
+
+.mobile-editor .mobile-clip-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mobile-editor .mobile-clip-actions .btn {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 14px;
+}

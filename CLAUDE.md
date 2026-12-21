@@ -29,5 +29,12 @@
 - `<input type="number">`: `.select()` visibly highlights the text in real browsers, but
   `selectionStart`/`selectionEnd` always read `null` (jsdom and real browsers alike). Test
   select-on-focus by spying on `.select()` being called, not by reading selection range.
+- iPhone (user agent `iPhone|iPod`, via `isIPhone()`) gets `MobileEditor.jsx` instead of the desktop editor
+  sections; iPad, Android and the shared-link page are unchanged. Its CSS is scoped under `.iphone` /
+  `.mobile-editor` so it never touches desktop.
+- iOS allows clipboard writes only during the user's tap. To copy a link that's ready only after network
+  calls, `MobileEditor` starts `navigator.clipboard.write([new ClipboardItem({ 'text/plain': promise })])`
+  inside the tap and resolves the promise later. Emulators don't enforce this rule, so confirm clipboard
+  changes on a real iPhone. jsdom has no `ClipboardItem` and its `Blob` has no `.text()` (use `FileReader`).
 - `vi.mock('./lib/youtubeApi.js')` (in App.test.jsx) keeps call history across tests in the same
   file — call `.mockReset()` in `beforeEach` before asserting on call counts.
