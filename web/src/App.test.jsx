@@ -639,6 +639,24 @@ describe('App on iPhone', () => {
     expect(container.firstChild).not.toHaveClass('iphone')
   })
 
+  it('has no fullscreen buttons on a shared playlist page on iPhone, which cannot go fullscreen', () => {
+    setUserAgent(IPHONE_UA)
+    window.history.pushState({}, '', `/?playlist=${btoa(JSON.stringify([{ videoId: 'sharedvid01', start: 0, end: 20 }]))}`)
+    render(<App />)
+
+    expect(screen.queryByRole('button', { name: /go fullscreen/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next clip' })).toBeInTheDocument()
+  })
+
+  it('keeps the fullscreen buttons on a shared playlist page elsewhere', () => {
+    window.history.pushState({}, '', `/?playlist=${btoa(JSON.stringify([{ videoId: 'sharedvid01', start: 0, end: 20 }]))}`)
+    render(<App />)
+
+    expect(screen.getByRole('button', { name: /go fullscreen/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enter fullscreen' })).toBeInTheDocument()
+  })
+
   it('keeps the shared playlist page the same on iPhone', () => {
     setUserAgent(IPHONE_UA)
     window.history.pushState({}, '', `/?playlist=${btoa(JSON.stringify([{ videoId: 'sharedvid01', start: 0, end: 20 }]))}`)

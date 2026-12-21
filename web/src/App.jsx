@@ -46,8 +46,9 @@ export default function App() {
   // Every playlist write must go through updatePlaylist to keep this in sync.
   const latestPlaylistRef = useRef(initialState.playlist)
   const [isSharedView] = useState(initialState.isSharedView)
+  const [onIPhone] = useState(() => isIPhone())
   // iPhones get a phone-first editor; everyone else keeps the desktop one.
-  const [showMobileEditor] = useState(() => !initialState.isSharedView && isIPhone())
+  const showMobileEditor = !isSharedView && onIPhone
   const [currentIndex, setCurrentIndex] = useState(0)
   const [metadata, setMetadata] = useState({})
   // videoId -> YouTube player error code, for clips that failed to play in the editor.
@@ -293,17 +294,20 @@ export default function App() {
               >
                 {isFullscreen ? '' : '▶'}
               </button>
-              <button
-                type="button"
-                className="player-nav player-fullscreen-toggle"
-                onClick={handleToggleFullscreen}
-                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              >
-                {isFullscreen ? '⤡' : '⤢'}
-              </button>
+              {/* iPhone has no element fullscreen (requestFullscreen is undefined there). */}
+              {!onIPhone && (
+                <button
+                  type="button"
+                  className="player-nav player-fullscreen-toggle"
+                  onClick={handleToggleFullscreen}
+                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                >
+                  {isFullscreen ? '⤡' : '⤢'}
+                </button>
+              )}
             </div>
           )}
-          {player && !isFullscreen && !countdownFinished && (
+          {player && !onIPhone && !isFullscreen && !countdownFinished && (
             // Entering fullscreen needs a click, and that same click lets the
             // browser autoplay with sound when the countdown reaches zero.
             <button type="button" className="btn btn-primary go-fullscreen-btn" onClick={handleToggleFullscreen}>
