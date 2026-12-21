@@ -3,3 +3,6 @@ web/dist/
 web/.env
 web/.env.local
 .playwright-mcp/
+
+# Brainstorming mockups (local only)
+.superpowers/
