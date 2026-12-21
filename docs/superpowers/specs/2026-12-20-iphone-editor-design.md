@@ -120,9 +120,27 @@ removes all three weak spots.
     showing full link".
   - A result that arrives after the playlist changed is dropped (request
     counter), so a stale link is never shown.
+- **Auto-copy:** the made link is copied to the clipboard automatically.
+  - iOS only allows clipboard writes during the user's tap (transient user
+    activation), and the link is ready only after the playlist fetch and the
+    shortener, which is too late for a plain `writeText`. So the copy starts
+    synchronously in the tap:
+    `navigator.clipboard.write([new ClipboardItem({ 'text/plain': linkBlobPromise })])`.
+    The promise resolves with the link once it's made.
+  - Which taps start it:
+    - **Load / Add:** `MobileEditor` listens for the form's `submit` event on
+      a wrapper element (`onSubmit` bubbles from the reused `AddClipInput`,
+      unchanged), still inside the tap.
+    - **Get share link / Update share link:** the button's own click.
+  - If the load or link-making fails, the promise rejects and the clipboard is
+    left alone.
+  - "✓ Link copied" is shown only after `clipboard.write` resolves. If it's
+    missing (`ClipboardItem` undefined) or rejects, there is no claim of
+    success: the link shows with "Tap Copy to copy the link."
 - **Share…:** `navigator.share({ url })`. The button is hidden when
   `navigator.share` doesn't exist. `AbortError` (user cancelled) is ignored.
-- **Copy:**
+- **Copy** (always shown with a ready link, so the user can re-copy after
+  putting something else on the clipboard):
   - Try `navigator.clipboard.writeText`.
   - If it's missing or rejects, select the read-only input and run
     `document.execCommand('copy')`.
@@ -152,6 +170,11 @@ removes all three weak spots.
 
 - **Unit (vitest + Testing Library):** `MobileEditor.test.jsx` covers:
   - auto-generate after Load
+  - auto-copy starts in the submit/click with a `ClipboardItem` whose promise
+    resolves to the final link
+  - "Link copied" only after `clipboard.write` resolves
+  - the "Tap Copy" hint when `ClipboardItem` is missing or `write` rejects
+  - the clipboard is untouched when Load fails
   - no auto-generate on open
   - stale result dropped
   - 10 s timeout → long URL
@@ -175,7 +198,9 @@ removes all three weak spots.
 
   Screenshots are checked at 320 and 390px for wrapping or overflow. Each loop
   pass fixes what fails and re-runs the unit tests, then the WebKit run.
-- **Final check is manual, on a real iPhone in Chrome, after deploy.** Pushing
+- **Final check is manual, on a real iPhone in Chrome, after deploy.** It is the
+  only way to confirm auto-copy, because emulators don't enforce iOS's
+  user-activation rule for the clipboard. Pushing
   to `main` deploys, so push only when asked.
 
 ## Calls made by the designer (check these)
@@ -183,6 +208,8 @@ removes all three weak spots.
 - iPhone detection by user agent, not screen width; landscape iPhone also gets
   the mobile editor.
 - Auto-make the link only right after Load/Add, not on page open.
+- Auto-copy rides on the Load/Add tap (or the Get/Update link tap) via a
+  promised `ClipboardItem`. The Copy button stays for re-copying.
 - 10 s shortener timeout, mobile only.
 - Reuse `AddClipInput` and `TimeField` rather than rewriting them; the only
   edit to `PlaylistView.jsx` is adding `export`.
